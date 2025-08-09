@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prosty Kompas</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0; padding: 20px;
+    background: #f0f0f0;
+  }
+  #compass {
+    margin: 40px auto;
+    width: 250px;
+    height: 250px;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Compass_rose_pale.svg/512px-Compass_rose_pale.svg.png') no-repeat center/contain;
+    transition: transform 0.3s ease-out;
+  }
+  #degree {
+    font-size: 2.5em;
+    margin-top: 20px;
+    font-weight: bold;
+  }
+  #info {
+    margin-top: 30px;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<h1>Prosty Kompas</h1>
+<div id="compass"></div>
+<div id="degree">0°</div>
+<div id="info">Proszę pozwolić na dostęp do czujników i obracać telefon.</div>
+
+<script>
+  if (window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+    // fallback jeśli event deviceorientationabsolute nie działa
+    window.addEventListener('deviceorientation', handleOrientation, true);
+  } else {
+    document.getElementById('info').textContent = 'Twoje urządzenie nie obsługuje czujników orientacji.';
+  }
+
+  function handleOrientation(event) {
+    let compassHeading;
+
+    if (event.absolute && event.alpha !== null) {
+      // nowoczesne przeglądarki podają azymut bezpośrednio
+      compassHeading = event.alpha;
+    } else if (event.webkitCompassHeading) {
+      // Safari na iOS
+      compassHeading = event.webkitCompassHeading;
+    } else {
+      // Jeśli nic nie działa, spróbuj wyliczyć z alpha, beta, gamma
+      compassHeading = event.alpha;
+    }
+
+    if (typeof compassHeading === 'number') {
+      const rotation = 360 - compassHeading; // Obrót przeciwny do wskazania
+      document.getElementById('compass').style.transform = `rotate(${rotation}deg)`;
+      document.getElementById('degree').textContent = Math.round(compassHeading) + '°';
+    }
+  }
+</script>
+
+</body>
+</html>
